@@ -1,0 +1,26 @@
+{
+  "name": "data-entry-lite",
+  "version": "2.0.0",
+  "description": "Lightweight data entry portal with local record management, zero-dependency Excel/CSV/JSON export, and SMTP email delivery.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "data-entry",
+    "lightweight",
+    "excel-export",
+    "csv",
+    "nodemailer",
+    "nodejs"
+  ],
+  "author": "shreyashnpc",
+  "license": "MIT",
+  "dependencies": {
+    "nodemailer": "^10.6.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

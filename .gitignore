@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime & temp files
+uploads/
+logs/
+*.log
+*.pid
+tmp/
+temp/
+
+# OS & editor files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+.vscode/
+.idea/

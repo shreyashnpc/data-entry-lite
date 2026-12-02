@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="/theme-init.js"></script>
+  <title>Data Entry Lite</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6f43'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <path d="M7 9h10M7 13h10M7 17h6"/>
+            </svg>
+          </span>
+          <div>
+            <h1 class="brand-title">Data Entry Lite</h1>
+            <p class="brand-subtitle">Fast capture, local ledger, Excel &amp; SMTP export</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="smtpStatusBtn" class="status-pill" aria-haspopup="dialog">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="smtpStatusText">Checking SMTP...</span>
+          </button>
+
+          <button type="button" id="themeToggle" class="icon-btn theme-toggle">
+            <span class="theme-option-to-dark">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+              </svg>
+              <span class="visually-hidden">Switch to dark theme</span>
+            </span>
+            <span class="theme-option-to-light">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              <span class="visually-hidden">Switch to light theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Entry Form -->
+      <section class="panel form-panel" aria-labelledby="form-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="form-heading">New Entry</h2>
+            <p id="draftIndicator" class="panel-meta">Draft auto-saves locally</p>
+          </div>
+          <button type="button" id="cancelEditBtn" class="btn btn-ghost btn-sm hidden">Cancel Edit</button>
+        </div>
+
+        <form id="dataForm" class="entry-form" novalidate>
+          <fieldset class="field-section">
+            <legend>Personal Information</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="firstName">First Name <span class="req" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="firstName"
+                  name="firstName"
+                  required
+                  maxlength="100"
+                  autocomplete="given-name"
+                  placeholder="Alex"
+                  data-error="firstName-error"
+                >
+                <div id="firstName-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please enter a first name.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="lastName">Last Name <span class="req" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  required
+                  maxlength="100"
+                  autocomplete="family-name"
+                  placeholder="Rivera"
+                  data-error="lastName-error"
+                >
+                <div id="lastName-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Please enter a last name.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="email">Contact Email <span class="req" aria-hidden="true">*</span></label>
+                <span id="email-hint" class="hint">Format: name@example.com</span>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  maxlength="200"
+                  autocomplete="email"
+                  placeholder="alex@company.com"
+                  aria-describedby="email-hint"
+                  data-error="email-error"
+                >
+                <div id="email-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Enter an email address like name@example.com.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="phone">Phone Number</label>
+                <span id="phone-hint" class="hint">Optional — include country code if needed</span>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  maxlength="50"
+                  autocomplete="tel"
+                  placeholder="+1 (555) 234-5678"
+                  aria-describedby="phone-hint"
+                >
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-section">
+            <legend>Business Details</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="company">Company</label>
+                <input
+                  type="text"
+                  id="company"
+                  name="company"
+                  maxlength="150"
+                  autocomplete="organization"
+                  placeholder="Acme Corp"
+                >
+              </div>
+
+              <div class="field">
+                <label for="position">Role / Title</label>
+                <input
+                  type="text"
+                  id="position"
+                  name="position"
+                  maxlength="150"
+                  autocomplete="organization-title"
+                  placeholder="Operations Manager"
+                >
+              </div>
+
+              <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                  <option value="Client">Client</option>
+                  <option value="Lead">Lead</option>
+                  <option value="Vendor">Vendor</option>
+                  <option value="Partner">Partner</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+
+              <div class="field field-full">
+                <label for="address">Address</label>
+                <textarea
+                  id="address"
+                  name="address"
+                  rows="2"
+                  maxlength="400"
+                  autocomplete="street-address"
+                  placeholder="Street, City, Postal Code"
+                ></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-section">
+            <legend>Delivery &amp; Notes</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="yourEmail">Your Notification Email <span class="req" aria-hidden="true">*</span></label>
+                <span id="yourEmail-hint" class="hint">Remembered for future submissions</span>
+                <input
+                  type="email"
+                  id="yourEmail"
+                  name="yourEmail"
+                  required
+                  maxlength="200"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  aria-describedby="yourEmail-hint"
+                  data-error="yourEmail-error"
+                >
+                <div id="yourEmail-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Enter a valid notification email address.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="clientEmail">CC / Client Email</label>
+                <span id="clientEmail-hint" class="hint">Optional — also receives a copy</span>
+                <input
+                  type="email"
+                  id="clientEmail"
+                  name="clientEmail"
+                  maxlength="200"
+                  placeholder="client@example.com"
+                  aria-describedby="clientEmail-hint"
+                  data-error="clientEmail-error"
+                >
+                <div id="clientEmail-error" class="error-msg">
+                  <span role="img" aria-label="Error">!</span> Enter a valid email or leave blank.
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <label for="notes">Notes / Comments</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Context, follow-up items, or account notes..."
+                ></textarea>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="attachExcel" name="attachExcel" checked>
+              <span>Attach Excel (<code>.xlsx</code>) spreadsheet to notification email</span>
+            </label>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2 11 13"/>
+                <path d="M22 2 15 22l-4-9-9-4 20-7z"/>
+              </svg>
+              <span id="submitBtnLabel">Save &amp; Email</span>
+            </button>
+
+            <button type="button" id="saveLocalBtn" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              <span id="saveLocalLabel">Save Locally</span>
+            </button>
+
+            <button type="button" id="exportSingleBtn" class="btn btn-outline">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export .xlsx
+            </button>
+
+            <button type="button" id="clearBtn" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Saved Entries Ledger -->
+      <section class="panel ledger-panel" aria-labelledby="ledger-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="ledger-heading">Saved Entries</h2>
+            <p id="ledgerStats" class="panel-meta">0 entries stored locally</p>
+          </div>
+
+          <div class="bulk-actions">
+            <button type="button" id="exportAllXlsxBtn" class="btn btn-secondary btn-sm" title="Export filtered entries to Excel">
+              Export .xlsx
+            </button>
+            <button type="button" id="exportCsvBtn" class="btn btn-outline btn-sm" title="Export filtered entries to CSV">
+              CSV
+            </button>
+            <button type="button" id="exportJsonBtn" class="btn btn-outline btn-sm" title="Backup entries as JSON">
+              JSON
+            </button>
+            <button type="button" id="importBtn" class="btn btn-ghost btn-sm" title="Import JSON or CSV">
+              Import
+            </button>
+            <input type="file" id="importFileInput" accept=".json,.csv" class="visually-hidden" aria-label="Import JSON or CSV file">
+          </div>
+        </div>
+
+        <div class="ledger-controls">
+          <label for="searchInput" class="visually-hidden">Search entries</label>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search by name, email, company, notes..."
+          >
+
+          <label for="categoryFilter" class="visually-hidden">Filter by category</label>
+          <select id="categoryFilter" class="filter-select">
+            <option value="all">All Categories</option>
+            <option value="Client">Client</option>
+            <option value="Lead">Lead</option>
+            <option value="Vendor">Vendor</option>
+            <option value="Partner">Partner</option>
+            <option value="General">General</option>
+          </select>
+
+          <button type="button" id="clearAllEntriesBtn" class="btn btn-danger-ghost btn-sm hidden">
+            Clear All
+          </button>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+          <h3>No entries yet</h3>
+          <p>Submit the form to save records locally, send email notifications, or batch-export spreadsheets.</p>
+        </div>
+
+        <div id="tableWrapper" tabindex="0" role="region" aria-labelledby="entries-caption" class="table-wrapper hidden">
+          <table class="entries-table">
+            <caption id="entries-caption" class="visually-hidden">Saved data entries</caption>
+            <thead>
+              <tr>
+                <th scope="col">Contact</th>
+                <th scope="col">Company</th>
+                <th scope="col">Category</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="entriesBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="shortcuts">
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> Submit</span>
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>S</kbd> Save Local</span>
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>E</kbd> Export .xlsx</span>
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd> Clear Form</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Native Confirmation Modal Dialog -->
+  <dialog id="confirmDialog" class="modal-dialog" closedby="any" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <h1 id="confirmTitle" class="modal-title">Confirm Action</h1>
+    <p id="confirmMessage" class="modal-body"></p>
+    <form method="dialog" class="modal-actions">
+      <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Cancel</button>
+      <button type="submit" value="confirm" id="confirmOkBtn" class="btn btn-danger">Confirm</button>
+    </form>
+  </dialog>
+
+  <!-- Native SMTP Info & Test Dialog -->
+  <dialog id="smtpDialog" class="modal-dialog" closedby="any" aria-labelledby="smtpTitle">
+    <h1 id="smtpTitle" class="modal-title">Email Delivery Status</h1>
+    <div id="smtpDialogBody" class="modal-body"></div>
+    <form method="dialog" class="modal-actions">
+      <button type="button" id="sendTestEmailBtn" class="btn btn-secondary hidden">Send Test Email</button>
+      <button type="submit" value="close" class="btn btn-primary" autofocus>Done</button>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification Region -->
+  <div id="toastRegion" class="toast-region" role="region" aria-label="Notifications"></div>
+
+  <!-- Screen reader live region fallback for ariaNotify & validation -->
+  <p class="visually-hidden">Screen reader announcements</p>
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/xlsx-lite.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
